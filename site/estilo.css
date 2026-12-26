@@ -120,3 +120,8 @@ mark{background:var(--gold);color:#1c1408;border-radius:5px;padding:0 3px}
 .forte{font-weight:400}.forte strong{font-weight:800}
 .tocar{width:100%;min-height:60px;display:flex;justify-content:center;align-items:center;gap:10px;font-size:20px;border-radius:30px}.tocar svg{width:26px;height:26px}
 .cont{width:140px;height:140px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font:700 60px/1 "Playfair Display",Georgia,serif;color:var(--terra);background:radial-gradient(closest-side,var(--card) 84%,transparent 85%),conic-gradient(var(--moss) var(--p,100%),var(--line) 0)}
+.qd{display:grid;place-items:center;background:#fbf1df;border:1px solid var(--gold);border-radius:18px;padding:18px;margin:14px 0}.des{width:100%;max-width:280px;height:170px}
+.des path[fill=none],.des rect[fill=none]{fill:none}
+.chk{display:grid;gap:4px;margin-top:8px}.chk label{display:flex;gap:12px;align-items:flex-start;font-weight:400;padding:8px 0;border-top:1px solid var(--line)}.chk input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:var(--moss)}
+.meta{border-top:1px solid var(--line);padding:12px 0}.stp a{color:var(--moss);font-weight:700}
+.m28{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:12px 0}.m28 i{aspect-ratio:1;border-radius:5px;border:1px solid var(--line);background:var(--bg)}.m28 .f{background:var(--moss)}.m28 .hj{box-shadow:0 0 0 2px var(--terra)}

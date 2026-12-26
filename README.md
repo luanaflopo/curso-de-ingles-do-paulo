@@ -10,6 +10,9 @@ Curso de inglês americano do básico ao A2, para quem fala português do Brasil
 - 100 palavras, 50 expressões com plano de 14 dias e 25 verbos em três tempos
 - Treino de ouvido em 5 níveis e shadowing com 10 frases
 - Fala sem bloqueio: 40 estímulos com contador de 5 segundos, ditos de duas formas
+- Pronúncia: os 10 sons mais difíceis para brasileiros e uma rotina de 10 minutos
+- Pensar em inglês: desenhos, ações, perguntas e narração interna
+- Imersão na rotina, com fontes gratuitas conferidas
 - Diálogos guiados
 
 ## Onde fica o progresso
@@ -27,7 +30,7 @@ Depois, abra http://localhost:8000.
 ## Arquivos
 
 - `site/aulas/plano.js`: as 24 aulas; `aula-01.js` em diante: o conteúdo de cada uma
-- `site/dados/`: testes, diálogos, vocabulário, verbos, ouvido e fala
+- `site/dados/`: testes, diálogos, vocabulário, verbos, ouvido, fala, pronúncia, desenhos e imersão
 - `site/app.js`: telas e funcionamento
 - `site/estilo.css` e `site/arte.js`: visual e ilustrações
 
