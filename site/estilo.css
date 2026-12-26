@@ -125,3 +125,7 @@ mark{background:var(--gold);color:#1c1408;border-radius:5px;padding:0 3px}
 .chk{display:grid;gap:4px;margin-top:8px}.chk label{display:flex;gap:12px;align-items:flex-start;font-weight:400;padding:8px 0;border-top:1px solid var(--line)}.chk input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:var(--moss)}
 .meta{border-top:1px solid var(--line);padding:12px 0}.stp a{color:var(--moss);font-weight:700}
 .m28{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:12px 0}.m28 i{aspect-ratio:1;border-radius:5px;border:1px solid var(--line);background:var(--bg)}.m28 .f{background:var(--moss)}.m28 .hj{box-shadow:0 0 0 2px var(--terra)}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;width:100%;margin-top:10px;border-radius:26px;border:2px solid var(--terra);background:none;color:var(--terra);font-weight:800}.mic svg{width:24px;height:24px}
+.mic.gr{min-height:84px;font-size:22px;border-radius:42px;background:var(--terra);color:var(--on)}.mic.gr svg{width:34px;height:34px}
+.mic.on{background:var(--moss);border-color:var(--moss);color:var(--on);animation:pulsa 1.2s ease-in-out infinite}@keyframes pulsa{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--moss) 28%,transparent)}}
+.corr ul{padding-left:20px}

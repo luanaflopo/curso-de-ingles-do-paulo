@@ -10,6 +10,7 @@ Curso de inglês americano do básico ao A2, para quem fala português do Brasil
 - 100 palavras, 50 expressões com plano de 14 dias e 25 verbos em três tempos
 - Treino de ouvido em 5 níveis e shadowing com 10 frases
 - Fala sem bloqueio: 40 estímulos com contador de 5 segundos, ditos de duas formas
+- Falar e corrigir: microfone em inglês e correção de gramática
 - Pronúncia: os 10 sons mais difíceis para brasileiros e uma rotina de 10 minutos
 - Pensar em inglês: desenhos, ações, perguntas e narração interna
 - Imersão na rotina, com fontes gratuitas conferidas
@@ -17,7 +18,11 @@ Curso de inglês americano do básico ao A2, para quem fala português do Brasil
 
 ## Onde fica o progresso
 
-No navegador de cada pessoa. Nada é enviado para um servidor. Em **Progresso**, "Copiar meu código" gera uma cópia que pode ser restaurada em outro aparelho.
+No navegador de cada pessoa. O progresso não é enviado para nenhum servidor.
+
+Em **Falar e corrigir**, o navegador transforma a voz em texto pelo serviço dele (Google no Chrome, Apple no Safari), e o texto vai para o corretor [LanguageTool](https://languagetool.org), só quando a pessoa pede.
+
+Em **Progresso**, "Copiar meu código" gera uma cópia que pode ser restaurada em outro aparelho.
 
 ## Rodar no computador
 
