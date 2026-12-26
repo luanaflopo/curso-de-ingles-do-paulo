@@ -8,6 +8,8 @@ Curso de inglês americano do básico ao A2, para quem fala português do Brasil
 - Diagnóstico, plano de 90 dias e testes a cada 14 dias
 - Cartas com revisão espaçada: o que se erra volta para treinar
 - 100 palavras, 50 expressões com plano de 14 dias e 25 verbos em três tempos
+- Treino de ouvido em 5 níveis e shadowing com 10 frases
+- Fala sem bloqueio: 40 estímulos com contador de 5 segundos, ditos de duas formas
 - Diálogos guiados
 
 ## Onde fica o progresso
@@ -25,7 +27,7 @@ Depois, abra http://localhost:8000.
 ## Arquivos
 
 - `site/aulas/plano.js`: as 24 aulas; `aula-01.js` em diante: o conteúdo de cada uma
-- `site/dados/`: testes, diálogos, vocabulário e verbos
+- `site/dados/`: testes, diálogos, vocabulário, verbos, ouvido e fala
 - `site/app.js`: telas e funcionamento
 - `site/estilo.css` e `site/arte.js`: visual e ilustrações
 

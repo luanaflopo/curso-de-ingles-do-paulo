@@ -1,0 +1,47 @@
+// Fala sem bloqueio: 4 rodadas de 10. [situação, pergunta em inglês para ouvir (ou ''), estrutura, resposta possível, a mesma ideia com outras palavras]
+var RODADAS = [
+  { t: 'Frases do dia a dia', f: [
+    ['Você está com sede. Peça água.', '', 'I want', 'I want some water, please.', 'Can I have some water, please?'],
+    ['Você precisa de ajuda com o celular.', '', 'I need', 'I need help with my phone.', 'Can you help me with my phone?'],
+    ['Você provou o café. Diga que está bom.', '', 'I think', 'I think this coffee is good.', 'This coffee tastes great.'],
+    ['Conte aonde você foi ontem.', '', 'I went', 'I went to the market yesterday.', 'Yesterday I was at the market.'],
+    ['Diga que vai ligar para um amigo amanhã.', '', 'I’m going to', 'I’m going to call my friend tomorrow.', 'I’ll call my friend tomorrow.'],
+    ['Escolha: chá ou café?', 'Tea or coffee?', 'I prefer', 'I prefer coffee.', 'Coffee for me, please.'],
+    ['Alguém diz que Salvador é fria. Discorde.', 'Salvador is a cold city.', 'I don’t agree', 'I don’t agree. Salvador is hot!', 'That’s not true. It’s hot there!'],
+    ['Perguntam se você acorda cedo. Às vezes sim, às vezes não.', 'Do you wake up early?', 'It depends', 'It depends on the day.', 'Sometimes yes, sometimes no.'],
+    ['Diga que quer ver um vídeo.', '', 'I want', 'I want to watch a video.', 'I’d like to watch a video.'],
+    ['Diga que precisa descansar.', '', 'I need', 'I need to rest.', 'I’m tired. Time for a break.'] ] },
+  { t: 'Viagem e rua', f: [
+    ['Na loja, você quer experimentar uma camisa.', '', 'I want', 'I want to try this shirt.', 'Can I try this shirt on?'],
+    ['Você precisa de um táxi para o aeroporto.', '', 'I need', 'I need a taxi to the airport.', 'Can you call a taxi to the airport?'],
+    ['A conta do restaurante parece errada.', '', 'I think', 'I think there is a mistake on the check.', 'Excuse me, this check doesn’t look right.'],
+    ['Conte o que fez na última viagem.', 'Tell me about your last trip.', 'I went', 'I went to the beach with my family.', 'My family and I spent a week at the beach.'],
+    ['Diga quantos dias vai ficar no hotel.', 'How long are you staying?', 'I’m going to', 'I’m going to stay for three nights.', 'Three nights, please.'],
+    ['Janela ou corredor?', 'Window or aisle?', 'I prefer', 'I prefer the window.', 'A window seat, please.'],
+    ['O guia diz que dá para ir a pé, mas é muito longe.', 'It’s ten kilometers. We can walk!', 'I don’t agree', 'I don’t agree. It’s too far.', 'That’s too far for me. Let’s take a bus.'],
+    ['Perguntam se você gosta de comida apimentada.', 'Do you like spicy food?', 'It depends', 'It depends. I like it a little spicy.', 'Only if it’s not very hot.'],
+    ['Seu quarto está sem toalha.', '', 'I need', 'I need a towel, please.', 'Could you bring me a towel, please?'],
+    ['Conte o que vai fazer amanhã na cidade.', 'What are your plans for tomorrow?', 'I’m going to', 'I’m going to visit a museum.', 'My plan is to visit a museum.'] ] },
+  { t: 'Quando dá branco', f: [
+    ['Puxe conversa com alguém na fila.', '', 'I think', 'Hi! I think this line is very long.', 'Hello! This line is long, isn’t it?'],
+    ['Puxe conversa com um vizinho sobre o tempo.', '', 'I think', 'I think it’s going to rain today.', 'Nice day, isn’t it?'],
+    ['A pessoa falou rápido demais. Peça para repetir.', 'So basically you just gotta head down there and grab a ticket.', 'I need', 'Sorry, I need you to speak slowly.', 'Sorry, can you say that again, slowly?'],
+    ['Você entendeu só o começo. Diga isso.', 'The store closes at nine, but on Fridays it’s a little different.', 'I think', 'I think I understand, but can you repeat the end?', 'I got the first part. What happens on Fridays?'],
+    ['Você esqueceu como se diz “guarda-chuva”. Explique.', 'What are you looking for?', 'I need', 'I need the thing for the rain. I forgot the word.', 'How do you say this? You use it when it rains.'],
+    ['Faltou a palavra no meio da frase. Ganhe tempo.', '', 'I want', 'I want to say… give me a second.', 'Let me think. What’s the word?'],
+    ['O telefone toca e é em inglês. Atenda.', 'Hello! Can I speak to Paulo, please?', 'I think', 'Hello, this is Paulo. I think the line is bad.', 'Speaking! Who is this, please?'],
+    ['No telefone, você não entendeu o nome.', 'Hi, this is Mr. Whitaker from the front desk.', 'I need', 'Sorry, I need your name again, please.', 'Can you spell your name, please?'],
+    ['Você errou uma palavra e ficou com vergonha. Siga em frente.', '', 'I want', 'Sorry, I want to try again.', 'Oops! Let me say that again.'],
+    ['Avise que está aprendendo e peça paciência.', '', 'I need', 'I’m learning English. I need a little time.', 'My English is not perfect, but I’m trying!'] ] },
+  { t: 'Opiniões e surpresas', f: [
+    ['O que você acha do WhatsApp?', 'What do you think about WhatsApp?', 'I think', 'I think it’s very useful because I talk to my family.', 'It’s great for talking to my family.'],
+    ['Dizem que vídeo curto é melhor que filme. Discorde.', 'Short videos are better than movies.', 'I don’t agree', 'I don’t agree. A good movie is more interesting.', 'I see it differently. Movies tell better stories.'],
+    ['Cidade grande ou cidade pequena? Diga por quê.', 'Do you like big cities or small towns?', 'I prefer', 'I prefer small towns because they are quiet.', 'Small towns are better for me. I like quiet places.'],
+    ['Dinheiro traz felicidade?', 'Does money make people happy?', 'It depends', 'It depends on the person.', 'For some people, yes. For others, no.'],
+    ['Conte uma boa lembrança.', 'Tell me about a happy day.', 'I went', 'I went to a party and danced all night.', 'My best day was at a family party.'],
+    ['Sua mala não chegou. Fale com o atendente.', 'How can I help you, sir?', 'I need', 'I need help. My suitcase isn’t here.', 'My suitcase didn’t arrive. What can I do?'],
+    ['Trouxeram o prato errado.', 'Here’s your fish, sir!', 'I think', 'I think this is not my order.', 'Excuse me, I asked for chicken.'],
+    ['Convidaram você para dançar e você não quer.', 'Come on, let’s dance!', 'I prefer', 'Thank you, but I prefer to watch.', 'Maybe later! My feet hurt.'],
+    ['Querem que você decida agora, mas falta informação.', 'So, are you coming with us or not?', 'It depends', 'It depends on the time. When do you leave?', 'I’m not sure yet. What time do you leave?'],
+    ['Conte seus planos para este ano.', 'What are you going to do this year?', 'I’m going to', 'I’m going to travel and speak more English.', 'This year I want to travel and practice my English.'] ] }
+];

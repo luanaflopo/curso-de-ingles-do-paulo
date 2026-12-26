@@ -49,19 +49,19 @@ async function busca() {
 
 /* ---------- áudio ---------- */
 let tts = null, vez = 0, lento = false;
-const fala1 = (linhas, dev, v) => {
+const fala1 = (linhas, dev, vel) => {
   const S = window.speechSynthesis; if (!S) return avisa('O áudio não está disponível neste aparelho.');
   S.cancel();
   const todas = S.getVoices(), vs = todas.filter(x => /^en/i.test(x.lang)), voz = vs.find(x => /US/.test(x.lang)) || vs[0];
   if (todas.length && !vs.length) return avisa('Este aparelho não tem voz em inglês. Instale o inglês nos ajustes de voz do celular.');
-  linhas.forEach((l, i) => { const u = new SpeechSynthesisUtterance(l.text); u.lang = 'en-US'; if (voz) u.voice = vs.length > 1 && l.voice === 'rounded' ? vs.find(x => x !== voz) : voz; u.rate = dev ? .55 : .9; S.speak(u); });
+  linhas.forEach((l, i) => { const u = new SpeechSynthesisUtterance(l.text); u.lang = 'en-US'; if (voz) u.voice = vs.length > 1 && l.voice === 'rounded' ? vs.find(x => x !== voz) : voz; u.rate = dev ? .55 : vel ? 1 : .9; S.speak(u); });
 };
-async function diz(texto, dev) {
+async function diz(texto, dev, vel) {
   dev = dev || lento; const eu = ++vez;
   const linhas = (Array.isArray(texto) ? texto : [{ text: texto, voice: 'airy' }]).map(l => ({ ...l, text: l.text.replace(/…/g, ''), language: 'en', rate: dev ? .7 : 1 }));
-  if (!tts) return fala1(linhas, dev);
+  if (!tts) return fala1(linhas, dev, vel);
   try { await tts.speak(linhas); }
-  catch (e) { if (eu === vez && !/stop|replac|abort|interrupt|cancel/i.test(e?.code || '')) { if (e?.code === 'not_granted') tts = null; fala1(linhas, dev); } }
+  catch (e) { if (eu === vez && !/stop|replac|abort|interrupt|cancel/i.test(e?.code || '')) { if (e?.code === 'not_granted') tts = null; fala1(linhas, dev, vel); } }
 }
 const limpa = s => s.replace(/^[^\w’']+|[^\w’']+$/g, '');
 const en = t => `<button class="en" data-say="${esc(t)}">${esc(t)}</button>`;
@@ -91,7 +91,7 @@ const proxima = () => { for (let i = 1; i <= N; i++) if (!aula(i).feita) return 
 /* ---------- telas: início, aulas, treinar, progresso ---------- */
 let abertos = new Set(), confirma = '', tela = '', aba = 'lista', segue = false, alvo = null, tr = null, sessao = 0;
 const contas = {}, HOJE = () => iso(new Date());
-const barra = () => { document.body.classList.add('barra'); return `<nav class="abas" aria-label="Áreas do curso">${[['inicio', 'Início'], ['aulas', 'Aulas'], ['treinar', 'Treinar'], ['progresso', 'Progresso']].map(([k, t]) => `<button data-ir="${k}" ${tela === k || (k === 'treinar' && /^(treino|cartas|conversa|palavras|expressoes|verbos)/.test(tela)) || (k === 'progresso' && /^(plano|diagnostico)/.test(tela)) ? 'aria-current="page"' : ''}>${t}</button>`).join('')}</nav>`; };
+const barra = () => { document.body.classList.add('barra'); return `<nav class="abas" aria-label="Áreas do curso">${[['inicio', 'Início'], ['aulas', 'Aulas'], ['treinar', 'Treinar'], ['progresso', 'Progresso']].map(([k, t]) => `<button data-ir="${k}" ${tela === k || (k === 'treinar' && /^(treino|cartas|conversa|palavras|expressoes|verbos|ouvido|shadowing|fala)/.test(tela)) || (k === 'progresso' && /^(plano|diagnostico)/.test(tela)) ? 'aria-current="page"' : ''}>${t}</button>`).join('')}</nav>`; };
 const feitasN = () => PLANO.filter((_, i) => aula(i + 1).feita).length;
 const acertos = i => aula(i).ex ? Object.values(aula(i).ex).filter(x => x.ok).length : 0;
 const restam = i => AULAS[i] ? AULAS[i].ex.filter((_, k) => !(aula(i).ex || {})[k]).length : 0;
@@ -103,13 +103,16 @@ function registra(k) { const h = HOJE(), t = treinoDe(h); if (t[k]) return; salv
 
 const TREINO = {
   cartas: { t: 'Cartas de revisão', s: 'O que você errou volta no dia certo.', ir: () => 'data-ir="cartas"' },
-  ouvir: { t: 'Ouvir e entender', s: '10 frases: ouça sem ler e depois confira.', ir: () => 'data-ir="treino-ouvir"' },
-  falar: { t: 'Falar em voz alta', s: '10 frases: veja em português e diga em inglês.', ir: () => 'data-ir="treino-falar"' },
+  ouvir: { t: 'Ouvir e entender', s: '10 frases das aulas: ouça sem ler e confira.', ir: () => 'data-ir="treino-ouvir"' },
+  falar: { t: 'Falar em voz alta', s: '10 frases das aulas: diga em inglês.', ir: () => 'data-ir="treino-falar"' },
   extras: { t: 'Exercícios da aula', s: 'Os que ficaram para depois.', ir: () => `data-ir="aula-${base()}" data-passo="4" data-segue="1"` },
   conversa: { t: 'Conversa com a Maria', s: '4 respostas suas sobre o tema da aula.', ir: () => `data-ir="aula-${base()}" data-passo="5"` },
   voc: { t: 'Palavras', s: '5 palavras com frases e um teste rápido.', ir: () => 'data-ir="palavras" data-ses="1"' },
   expr: { t: '50 expressões', s: 'Plano de 14 dias, 5 minutos por vez.', ir: () => 'data-ir="expressoes" data-ses="1"' },
   verbos: { t: 'Verbos essenciais', s: 'Presente, passado e futuro em frases.', ir: () => 'data-ir="verbos" data-ses="1"' },
+  ouvido: { t: 'Treino de ouvido', s: '8 frases na velocidade normal, em 5 níveis.', ir: () => 'data-ir="ouvido" data-ses="1"' },
+  sombra: { t: 'Shadowing', s: 'Ouvir e repetir junto, 10 frases.', ir: () => 'data-ir="shadowing"' },
+  fala: { t: 'Fala sem bloqueio', s: 'Responder em 5 segundos, sem travar.', ir: () => 'data-ir="fala" data-ses="1"' },
   livre: { t: window.claude?.use ? 'Conversa livre com a Maria' : 'Diálogos guiados', m: window.claude?.use ? 15 : 5, s: window.claude?.use ? 'Até 12 respostas, sobre o assunto que quiser.' : 'Você escolhe a melhor resposta.', ir: () => 'data-ir="conversa" data-lim="15"' }
 };
 const mins = l => l.reduce((s, k) => s + (TREINO[k].m || 5), 0);
@@ -122,10 +125,13 @@ function treinoHoje() {
   if (pronta && temMaria() && dt(HOJE()).getDay() === 6 && (f.livre || !Object.keys(f).length)) return ['livre'];
   if (!pronta) return junta([tc ? 'cartas' : 'ouvir', 'falar', ...(tc ? ['ouvir'] : [])]);
   // os treinos se revezam: a cada dia, a roda começa num ponto diferente
-  const roda = ['voc', ...(f.expr || !xFim() && !xFeito() ? ['expr'] : []), 'verbos', foco()[0] === 'esc' ? 'ouvir' : 'falar'], n = semente(), l = tc ? ['cartas'] : [];
+  const roda = ['voc', 'ouvido', f.expr || !xFim() && !xFeito() ? 'expr' : 'voc', 'fala', 'verbos', 'sombra'], n = semente(), l = tc ? ['cartas'] : [];
   if (restam(b) || f.extras) l.push('extras');
   if (temMaria() && n % 2) l.push('conversa');
-  for (let i = 0; i < roda.length && new Set(l).size < 3; i++) l.push(roda[(n + i) % roda.length]);
+  for (let i = 0; i < roda.length && new Set(l).size < 3; i++) l.push(roda[(n * 2 + i) % roda.length]);
+  // dia sim, dia não, a área mais fraca do último teste garante um lugar
+  const fc = { esc: 'ouvido', ver: 'verbos', voc: 'voc', wri: 'fala', lei: 'ouvir' }[foco()[0]];
+  if (n % 2 === 0 && !l.includes(fc)) l[l.length - 1] = fc;
   return junta(l);
 }
 function hojeSug() {
@@ -190,8 +196,8 @@ ${a.feita ? '' : `<label for="mv${i}" class="sm">Mudar a data desta aula</label>
 function tTreinar() {
   const b = base(), f = treinoDe(HOJE());
   const op = k => `<button class="card opc" ${TREINO[k].ir().replace(' data-ses="1"', '')}><h3>${TREINO[k].t}</h3><span class="sel">${f[k] ? 'Feito hoje' : `${k === 'livre' && !FORA ? 'até 20' : 5} min`}</span><p class="soft">${TREINO[k].s}</p></button>`;
-  const EB = [['Treino de ouvido', '5 níveis, com frases de filmes e vídeos do dia a dia'], ['Fala sem bloqueio', 'Responder em 5 segundos'], ['Pronúncia', 'Os 10 sons mais difíceis para brasileiros'], ['Pensar em inglês', 'Descrever sem traduzir'], ['Imersão na rotina', 'WhatsApp, YouTube e Instagram em inglês']];
-  app.innerHTML = `<main class="w"><div class="tit"><h1>Treinar</h1><p class="soft" style="margin-top:6px">Os treinos de aula usam a aula ${b}: ${PLANO[b - 1][0]}.</p></div><div class="lt2">${['cartas', 'voc', 'expr', 'verbos', 'ouvir', 'falar', ...(restam(b) ? ['extras'] : []), ...(FORA ? [] : ['conversa']), 'livre'].map(op).join('')}</div>
+  const EB = [['Pronúncia', 'Os 10 sons mais difíceis para brasileiros'], ['Pensar em inglês', 'Descrever sem traduzir'], ['Imersão na rotina', 'WhatsApp, YouTube e Instagram em inglês']];
+  app.innerHTML = `<main class="w"><div class="tit"><h1>Treinar</h1><p class="soft" style="margin-top:6px">Os treinos de aula usam a aula ${b}: ${PLANO[b - 1][0]}.</p></div>${[['Revisar', ['cartas', ...(restam(b) ? ['extras'] : []), 'voc', 'expr', 'verbos']], ['Ouvir', ['ouvido', 'sombra', 'ouvir']], ['Falar', ['fala', 'falar', ...(FORA ? [] : ['conversa']), 'livre']]].map(([t, l]) => `<h2 style="margin-top:24px">${t}</h2><div class="lt2">${l.map(op).join('')}</div>`).join('')}
 <h2 style="margin-top:28px">Em breve</h2><div class="lt2">${EB.map(([t, s]) => `<div class="card eb"><h3>${t}</h3><p class="soft" style="margin:0">${s}</p></div>`).join('')}</div></main>${barra()}`;
 }
 function tProgresso() {
@@ -205,7 +211,7 @@ function tProgresso() {
 <button class="card opc" data-ir="diagnostico"><h3>${H.length ? nomeT(H.at(-1)) : 'Diagnóstico'}</h3><span class="sel">${H.length ? `${total(H.at(-1))}/15` : '10 min'}</span><p class="soft">${H.length > 1 ? `Antes: ${total(H.at(-2))}/15.` : H.length ? 'Pontos fortes e prioridades.' : '15 perguntas para ajustar o plano.'}</p></button>
 <button class="card opc" data-ir="cartas"><h3>Cartas</h3><span class="sel">${cartasL().length}</span><p class="soft">${cartasL().filter(([, c]) => c.cx >= 3).length} já firmes.</p></button></div>
 ${er.length ? `<div class="card"><h3>Erros das últimas conversas</h3>${er.map(c => `<p><s>${esc(c.errado)}</s> → ${en(c.certo)}</p>`).join('')}</div>` : ''}
-<div class="card" style="margin:14px 0"><h3>Palavras, expressões e verbos</h3><div class="brs">${[['Palavras vistas', aprendidas().length, PAL.length], ['Palavras firmes', PAL.filter(w => firmeEn(w.p[0])).length, PAL.length], ['Expressões', xDia(), 14], ['Verbos firmes', verbosFirmes(), VERBOS.length]].map(([t, v, n]) => `<div><span>${t}</span><span class="bar" role="img" aria-label="${v} de ${n}"><i style="width:${v / n * 100}%"></i></span><b>${v}/${n}</b></div>`).join('')}</div><p class="soft sm" style="margin:0">Uma palavra fica firme depois de 3 revisões seguidas nas cartas. Expressões mostram os dias do plano.</p></div>
+<div class="card" style="margin:14px 0"><h3>Seus treinos</h3><div class="brs">${[['Palavras vistas', aprendidas().length, PAL.length], ['Palavras firmes', PAL.filter(w => firmeEn(w.p[0])).length, PAL.length], ['Expressões', xDia(), 14], ['Verbos firmes', verbosFirmes(), VERBOS.length], ['Níveis de ouvido', OUVIDO.filter((_, i) => ouvN(i) >= 5).length, OUVIDO.length], ['Rodadas de fala', new Set((FL().hist || []).map(x => x.p)).size, RODADAS.length * 2]].map(([t, v, n]) => `<div><span>${t}</span><span class="bar" role="img" aria-label="${v} de ${n}"><i style="width:${v / n * 100}%"></i></span><b>${v}/${n}</b></div>`).join('')}</div><p class="soft sm" style="margin:0">Uma palavra fica firme depois de 3 revisões seguidas nas cartas. Expressões mostram os dias do plano.</p></div>
 <div class="card"><h3>Cópia de segurança</h3><p>Seu progresso fica guardado neste aparelho. Se for trocar de celular ou limpar o navegador, copie o código e mande para você mesmo no WhatsApp.</p><button class="b" data-copiar="1">Copiar meu código</button><label for="cod" style="display:block;margin:18px 0 6px">Já tem um código? Cole aqui</label><textarea id="cod" style="min-height:80px" autocomplete="off" spellcheck="false"></textarea><div class="row" style="margin-top:10px"><button class="b" data-restaurar="1">Restaurar</button></div></div></main>${barra()}`;
 }
 /* cópia de segurança em texto (sem as conversas, para ficar curta) */
@@ -215,7 +221,7 @@ function restaura(b) {
   let o; try { const m = $('#cod').value.replace(/\s/g, '').match(/INGLES1:([\w+/=]+)/); o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch { return avisa('Este código não está completo. Copie de novo.'); }
   if (!o || typeof o !== 'object') return avisa('Este código não está completo. Copie de novo.');
   if (confirma !== 'r') { confirma = 'r'; b.textContent = 'Toque de novo para trocar o progresso atual'; setTimeout(() => { if (confirma === 'r') { confirma = ''; if (b.isConnected) b.textContent = 'Restaurar'; } }, 5000); return; }
-  confirma = ''; for (const id in o) if (/^(a\d+|config|treinos|dificeis|cartas|diag|livre|vocab|expr|verbos)$/.test(id) && o[id] && typeof o[id] === 'object') salva(id, o[id]);
+  confirma = ''; for (const id in o) if (/^(a\d+|config|treinos|dificeis|cartas|diag|livre|vocab|expr|verbos|ouvido|fala)$/.test(id) && o[id] && typeof o[id] === 'object') salva(id, o[id]);
   desenha(); avisa('Progresso restaurado.');
 }
 const errosTexto = () => { const l = []; for (const i in AULAS) AULAS[i].ex.forEach((e, k) => { const r = (aula(i).ex || {})[k]; if (r && !r.ok) l.push(e.en || (e.q && e.k === 'g' ? e.q.replace('___', e.aceitas[0]) : e.certa) || ''); }); const u = [...new Set(l.filter(Boolean))].slice(0, 8); return u.length ? ` (errei: ${u.join('; ')})` : ''; };
@@ -361,7 +367,7 @@ function tPlano() {
   const P = {
     semana: () => `<div class="card"><small class="soft">${d < 0 ? `Começa ${curta(dt(c.inicio))}` : `${curta(dt(M.a))} a ${curta(dt(M.b))}`}</small><h2>${d > 89 ? `Semana ${w}` : `Semana ${w} de 13`}</h2><ul class="pas">${M.l.map(([t, v, n]) => `<li class="${v >= n ? 'f' : ''}"><i>${v >= n ? '✓' : ''}</i><span>${t}</span><span>${Math.min(v, n)} de ${n}</span></li>`).join('')}</ul><p class="soft sm" style="margin:0">Não deu? A semana seguinte começa do zero, sem dívida.</p></div>
 <div class="card"><h3>Foco de agora</h3><ul>${f.slice(0, 2).map(k => `<li>${esc(FOCO[k])}</li>`).join('')}</ul>${hist().length ? '' : '<p class="soft sm">É um ponto de partida. O diagnóstico ajusta para você.</p><button class="b" data-ir="diagnostico">Fazer o diagnóstico</button>'}</div>
-<div class="card"><h3>Rotina de cada dia</h3><ul><li><b>Dias de aula (${nd}):</b> 30 min, só a aula.</li><li><b>Outros dias:</b> até 15 min: cartas e mais dois treinos, que se revezam entre palavras, expressões, verbos, ouvir${FORA ? '' : ', conversa'} e falar.</li>${FORA ? '' : '<li><b>Sábado:</b> conversa livre com a Maria, quando você já tiver feito a primeira aula.</li>'}</ul></div>`,
+<div class="card"><h3>Rotina de cada dia</h3><ul><li><b>Dias de aula (${nd}):</b> 30 min, só a aula.</li><li><b>Outros dias:</b> até 15 min: cartas e mais dois treinos, que se revezam entre ouvido, palavras, fala, expressões, shadowing, verbos${FORA ? '' : ' e conversa com a Maria'}.</li>${FORA ? '' : '<li><b>Sábado:</b> conversa livre com a Maria, quando você já tiver feito a primeira aula.</li>'}</ul></div>`,
     fases: () => `${iso(ds[N]) > somaDia(c.inicio, 59) ? `<p>Com ${c.dias.length} ${c.dias.length > 1 ? 'aulas' : 'aula'} por semana, as 24 aulas não cabem nos primeiros 60 dias. Elas vão até ${curta(ds[N])}${iso(ds[N]) > fim ? ', depois dos 90 dias' : ', dentro da terceira fase'}.</p>` : ''}${FASES.map((x, k) => { const a = somaDia(c.inicio, k * 30), b = somaDia(a, 29), au2 = PLANO.map((_, i) => i + 1).filter(i => { const z = iso(ds[i]); return (z >= a || k === 0) && (z <= b); });
       return `<details class="modu" data-d="f${k}" ${abertos.has('f' + k) || (k === faseN && !abertos.has('fx')) ? 'open' : ''}><summary><span class="mod">Fase ${k + 1}</span><h2>${x.t}</h2><span class="soft">${curta(dt(a))} a ${curta(dt(b))}${au2.length ? ` · aulas ${au2[0]}${au2.length > 1 ? ` a ${au2.at(-1)}` : ''}` : ''}</span></summary><div class="card"><p><b>${x.o}</b></p><ul>${x.l.map(z => `<li>${z}</li>`).join('')}<li>Revisão: cartas nos dias sem aula</li></ul></div></details>`; }).join('')}
 <div class="card"><h3>O que ignorar por enquanto</h3><ul>${IGNORAR.map(z => `<li>${z}</li>`).join('')}</ul></div>
@@ -647,6 +653,114 @@ function verboClique(k) {
 }
 Object.assign(TELAS, { palavras: tPalavras, expressoes: tExpr, verbos: tVerbos });
 
+/* ---------- treino de ouvido e shadowing ---------- */
+let os = null, ss = null, fs = null;
+const ouvN = i => (est.ouvido || {})['n' + i], ouvSug = () => { const i = OUVIDO.findIndex((_, k) => !(ouvN(k) >= 5)); return i < 0 ? semente() % OUVIDO.length : i; };
+const ap = s => s.replace(/’/g, "'"), somDe = f => ap(f[1] || f[0]);
+const auN = (t, l) => au(t, l).replace('data-say', 'data-vel="1" data-say');
+const PLANO15 = '<ol><li><b>5 min:</b> um nível do treino de ouvido.</li><li><b>5 min:</b> shadowing com as 10 frases.</li><li><b>5 min:</b> um vídeo curto de que você goste, com legenda em inglês. Repita em voz alta uma frase dele.</li></ol><p class="soft sm" style="margin:0">Para achar vídeos no YouTube ou no Instagram, busque: {easy English conversation}, {slow English travel} ou {English for beginners}.</p>';
+function tOuvido() {
+  let h;
+  if (os && os.i >= 8) { const ok = os.ok >= 5, ult = os.n === OUVIDO.length - 1;
+    h = `<div class="card"><p class="nota">${os.ok}/8</p><h2>Nível ${os.n + 1}: ${OUVIDO[os.n].t}</h2><p>${ok ? ult ? 'Você entendeu frases rápidas, como as de séries. Muito bem!' : 'Pode passar para o próximo nível.' : 'Vale repetir este nível outro dia. O ouvido se acostuma aos poucos.'}${os.ok < 8 ? ' As que não saíram viraram cartas com áudio.' : ''}</p><div class="row"><button class="b p" data-ir="inicio">Voltar ao início</button><button class="b" data-ir="shadowing">Fazer o shadowing</button></div></div>`; }
+  else if (os) { const f = OUVIDO[os.n].f[os.i], op = mistura([f[2], ...f[3]], os.n * 23 + os.i * 7 + 1);
+    let fr = esc(f[0]); f[4].forEach(([t]) => { fr = fr.replace(esc(t), `<mark>${esc(t)}</mark>`); });
+    h = `<div class="card"><div class="pe" style="margin:0"><b>${os.i + 1} de 8</b><span class="soft">Nível ${os.n + 1}</span></div><p class="q1" style="margin-top:14px">Ouça sem ler. O que você entendeu?</p><div class="row">${auN(somDe(f))}<span class="soft">Velocidade normal. Pode repetir.</span></div><div class="ops">${op.map(([o]) => `<button data-ovr="${esc(o)}" ${os.v ? 'disabled' : ''} class="${os.v ? o === f[2] ? 'c' : o === os.v ? 'e' : '' : ''}">${esc(o)}</button>`).join('')}</div>
+${os.v ? `<div class="fb ${os.v === f[2] ? '' : 'e'}" role="status"><b>${os.v === f[2] ? 'Isso mesmo!' : 'A frase era:'}</b><p class="fr" style="margin:8px 0" lang="en">${fr}</p>${f[1] ? `<p class="soft" style="margin:0 0 8px">Na fala: <span lang="en">${esc(f[1])}</span></p>` : ''}<ul class="exs">${f[4].map(([t, s, n]) => `<li><div><b lang="en">${esc(t)}</b> soa “${esc(s)}”<br><span class="soft">${esc(n)}</span></div></li>`).join('')}</ul><div class="row" style="margin-top:8px">${auN(somDe(f))}${au(ap(f[0]), 1)}<span class="soft">Ouça de novo, agora lendo</span></div></div><button class="b p" style="width:100%" data-ov="prox">${os.i < 7 ? 'Próxima frase' : 'Ver o resultado'}</button>` : '<button class="b" data-ovr="?">Não entendi</button>'}</div>`; }
+  else { const s = ouvSug();
+    h = `<div class="card"><h2>Nível ${s + 1}: ${OUVIDO[s].t}</h2><p>8 frases, uns 5 minutos. Ouça, escolha o que entendeu e veja o que some na fala.</p><button class="b p" data-ovn="${s}">Começar</button></div>
+<div class="lt2" style="margin:0">${OUVIDO.map((n, i) => `<button class="card opc" data-ovn="${i}"><h3>${i + 1}. ${n.t}</h3><span class="sel">${ouvN(i) != null ? `${ouvN(i)}/8` : 'Novo'}</span><p class="soft">${n.s}</p></button>`).join('')}<button class="card opc" data-ir="shadowing"><h3>Shadowing</h3><span class="sel">10 frases</span><p class="soft">Ouvir e repetir junto.</p></button></div>
+<div class="card"><h3>Plano de 15 minutos</h3><p>Para um dia em que você queira treinar só o ouvido:</p>${txt2(PLANO15)}</div><p class="soft sm">A voz do aparelho fala mais certinho do que uma pessoa. Por isso, cada frase mostra também como ela soa na vida real.</p>`; }
+  app.innerHTML = `<main class="w">${cab('treinar', 'Treinar', 'Treino de ouvido')}<div class="stp" style="margin-top:16px">${h}</div></main>${barra()}`;
+}
+const txt2 = s => s.replace(/\{(.+?)\}/g, '<b lang="en">$1</b>');
+function ouvidoResp(v) {
+  if (os.v) return; const f = OUVIDO[os.n].f[os.i], ok = v === f[2]; os.v = v; if (ok) os.ok++;
+  else carta(`o${os.n}-${os.i}`, { f: 'Ouça: o que a pessoa disse?', ou: somDe(f), v: f[0], x: f[2], o: 'Ouvido' });
+  tOuvido();
+}
+function ouvidoClique() { os.i++; os.v = ''; if (os.i >= 8) { salva('ouvido', { ['n' + os.n]: Math.max(ouvN(os.n) || 0, os.ok) }); registra('ouvido'); } tOuvido(); scrollTo(0, 0); }
+function tSombra() {
+  if (!ss) ss = { i: 0, p: 0, ok: 0 }; const f = SOMBRA[ss.i]; let h;
+  if (!f) h = `<div class="card"><p class="nota">${ss.ok}/10</p><h2>Shadowing feito!</h2><p>${ss.ok < 10 ? 'As que ainda travam viraram cartas.' : 'Todas saíram junto com a voz. Muito bem!'} Repetir as mesmas frases em outro dia ajuda mais do que trocar.</p><div class="row"><button class="b p" data-ir="inicio">Voltar ao início</button><button class="b" data-sb="novo">Repetir</button></div></div>`;
+  else { const e = f[0].replace(/\*/g, ''), P = [['Só ouça', 'Preste atenção nas palavras fortes.'], ['Fale junto, devagar', 'Comece logo depois da voz, como uma sombra.'], ['Fale junto, normal', 'Não pare se errar. Siga o ritmo.']][ss.p];
+    h = `<div class="card"><div class="pe" style="margin:0"><b>${ss.i + 1} de 10</b><span class="soft">Passo ${ss.p + 1} de 3</span></div><p class="fr forte" lang="en">${esc(f[0]).replace(/\*(.+?)\*/g, '<strong>$1</strong>')}</p><p class="soft">${esc(f[1])}</p><h3>${P[0]}</h3><p>${P[1]}</p><button class="b p tocar" data-vel="1" data-say="${esc(ap(e))}" ${ss.p === 1 ? 'data-dev="1"' : ''}>${ss.p === 1 ? LENTO : SOM} Tocar</button>${ss.p < 2 ? '<button class="b" style="width:100%;margin-top:10px" data-sb="passo">Próximo passo</button>' : '<div class="dois"><button class="b" data-sb="nao">Ainda travo</button><button class="b" data-sb="sim">Acompanhei</button></div>'}</div><p class="soft sm">Quem avalia é você. O app não analisa a sua voz.</p>`; }
+  app.innerHTML = `<main class="w">${cab('ouvido', 'Treino de ouvido', 'Shadowing')}<div class="stp" style="margin-top:16px">${h}</div></main>${barra()}`;
+}
+function sombraClique(k) {
+  if (k === 'novo') ss = null; else if (k === 'passo') ss.p++;
+  else { const f = SOMBRA[ss.i], e = f[0].replace(/\*/g, ''); if (k === 'sim') ss.ok++; else cartaEn(e, f[1], 'Diga junto com a voz.', 'Shadowing'); ss.i++; ss.p = 0; if (ss.i >= 10) registra('sombra'); }
+  tSombra(); scrollTo(0, 0);
+}
+
+/* ---------- fala sem bloqueio ---------- */
+// passo par = rodada; passo ímpar = as mesmas ideias com outras palavras
+const FL = () => est.fala || {}, flP = () => FL().p || 0, flR = () => FL().resp || [], conta = () => cfg().contador !== false;
+const nomeR = p => `Rodada ${Math.floor(p / 2) + 1}${p % 2 ? ', outras palavras' : ''}`, estim = (p, i) => RODADAS[Math.floor(p / 2)].f[i];
+const BASES = 'want|like|need|know|think|agree|understand|have|go|see', INF = 'go|buy|eat|drink|see|travel|visit|know|speak|call|sleep|rest|stay|watch|try|learn|talk|say';
+// erros comuns de quem traduz do português: [teste sobre o texto normalizado, forma traduzida, forma natural, tradução, explicação]
+const ERROS = [
+  [/^i have [\w-]+( [\w-]+)? years( old)?$/, 'I have 65 years.', 'I’m 65 years old.', 'Tenho 65 anos.', 'Idade usa {to be}, não {have}.'],
+  [/\bi am agree\b/, 'I’m agree.', 'I agree.', 'Eu concordo.', '{Agree} já é o verbo: sem {am}.'],
+  [new RegExp(`\\bi (no|not) (${BASES})\\b`), 'I no want.', 'I don’t want.', 'Eu não quero.', 'Para negar, use {don’t} antes do verbo.'],
+  [/\bdid not (went|saw|had|was|ate|bought|got|came|took|did|made)\b/, 'I didn’t went.', 'I didn’t go.', 'Eu não fui.', 'Depois de {didn’t}, o verbo volta à forma simples.'],
+  [new RegExp(`\\b(want|need) (${INF})\\b`), 'I want go.', 'I want to go.', 'Eu quero ir.', 'Entre {want} ou {need} e outro verbo entra {to}.'],
+  [/^(is|was) (very|good|bad|nice|great|beautiful|too|so|expensive|cheap|hot|cold|important|not|a|an|big|small|far)\b/, 'Is good.', 'It’s good.', 'É bom.', 'Em inglês o sujeito não some: {It’s}.'],
+  [/\bpeople is\b/, 'People is nice.', 'People are nice.', 'As pessoas são legais.', '{People} é plural: usa {are}.'],
+  [/\bdepends? of\b/, 'It depends of the day.', 'It depends on the day.', 'Depende do dia.', 'Depois de {depends} vem {on}.'],
+  [/\bi have (hungry|thirsty|cold|sleepy|fear|afraid)\b/, 'I have hungry.', 'I’m hungry.', 'Estou com fome.', 'Fome, sede, frio e medo usam {to be}.'],
+  [/\bwent (in|at|on) the (beach|market|park|doctor|store|supermarket|airport|party|museum)\b/, 'I went in the beach.', 'I went to the beach.', 'Fui à praia.', 'Com {go} e {went}, o destino vem com {to}.'],
+  [/\byesterday\b.*\bi (go|eat|buy|see|have|make|take)\b|\bi (go|eat|buy|see|have|make|take)\b.*\byesterday\b/, 'I go yesterday.', 'I went yesterday.', 'Eu fui ontem.', 'Com {yesterday}, o verbo vai para o passado.'],
+  [t => { const m = t.match(/(?:^|(\w+) )(he|she|it) (want|need|like|go|have|work|live|speak|think|depend)\b/); return m && !/^(does|did|not|can|will|could|should|would|must|may|let|make|makes)$/.test(m[1] || ''); }, 'He work here.', 'He works here.', 'Ele trabalha aqui.', 'Com {he}, {she} e {it}, o verbo ganha S.']
+];
+const acha = t => { const n = norm(t || ''); return n ? ERROS.map((e, i) => (typeof e[0] === 'function' ? e[0](n) : e[0].test(n)) ? i : -1).filter(i => i >= 0) : []; };
+const trad = i => { const e = ERROS[i]; return `<p>Forma traduzida: <s>${esc(e[1])}</s><br>Forma natural: ${en(e[2])}<br><span class="soft">${txt(e[4])}</span></p>`; };
+const ESTR = ['I want', 'I need', 'I think', 'I went', 'I’m going to', 'I prefer', 'I don’t agree', 'It depends'], usa = (t, e) => (' ' + norm(t || '') + ' ').includes(' ' + norm(e) + ' ');
+function retorno(p, R) {
+  const cT = R.filter(r => r.t != null), esR = R.filter(r => r.x), errs = [...new Set(esR.flatMap(r => acha(r.x)))], m = cT.length ? cT.reduce((s, r) => s + r.t, 0) / cT.length : null;
+  const comp = esR.filter(r => norm(r.x).split(' ').length >= 3 && !acha(r.x).length).length, w = new Set(esR.flatMap(r => norm(r.x).split(' '))).size, es = ESTR.filter(e => esR.some(r => usa(r.x, e))).length;
+  return { em: HOJE(), p, m: m == null ? null : Math.round(m * 10) / 10, r5: cT.filter(r => r.t <= 5).length, nT: cT.length, nE: esR.length, comp, w, es, errs };
+}
+function tFala() {
+  const p = flP(), R = flR(), i = R.length, H = FL().hist || []; let h;
+  if (fs?.f === 'fim') { const r = H[0], a = H.find((x, k) => k && x.m != null);
+    h = `<div class="card"><small class="soft">${nomeR(r.p)}</small><h2>Seu retorno</h2><h3>Velocidade</h3><p>${r.nT ? `Você começou a falar em até 5 segundos em ${r.r5} de ${r.nT}. Média: ${String(r.m).replace('.', ',')} s.${a ? ` Da outra vez, ${String(a.m).replace('.', ',')} s.` : ''}` : 'Sem contador nesta rodada. Tudo bem assim.'}</p>
+<h3>Clareza</h3><p>${r.nE ? `${r.comp} de ${r.nE} respostas escritas foram frases completas, sem os erros mais comuns.` : 'Escreva ou dite algumas respostas na próxima vez para eu poder comentar.'}</p>
+<h3>Gramática essencial</h3>${r.errs.length ? r.errs.slice(0, 3).map(trad).join('') : `<p>${r.nE ? 'Nenhum dos erros mais comuns apareceu.' : 'Também depende do que você escrever ou ditar.'}</p>`}
+<h3>Variedade</h3><p>${r.nE ? `${r.w} palavras diferentes${r.es ? ` e ${r.es} ${r.es > 1 ? 'estruturas' : 'estrutura'} das 8 principais` : ''}.` : 'Sem respostas escritas para contar.'}</p><p class="soft sm">Este retorno reconhece só erros frequentes. Não avalia a sua voz nem substitui um professor.</p>
+<div class="row"><button class="b p" data-ir="inicio">Voltar ao início</button><button class="b" data-fl="lista">Ver as rodadas</button></div></div>`; }
+  else if (fs?.f === 'meio') h = `<div class="card"><h2>Metade da rodada feita!</h2><p>Foram 5 estímulos. Os outros 5 podem ficar para outro dia.</p><div class="row"><button class="b p" data-ir="inicio">Parar por hoje</button><button class="b" data-fl="segue">Continuar agora</button></div></div>`;
+  else if (fs) { const e = estim(p, i), s2 = p % 2;
+    const topo = `<div class="pe" style="margin:0"><b>${i + 1} de 10</b><span class="soft">${nomeR(p)}</span></div><p class="q1" style="margin-top:14px;font-size:24px">${esc(e[0])}</p>${e[1] ? `<div class="row">${au(ap(e[1]))}<span class="soft">Ouça o que dizem para você</span></div>` : ''}<p>${s2 ? `Desta vez, <b>sem usar</b> <span lang="en">“${esc(e[2])}”</span>.` : `Pode usar: ${en(e[2])}`}</p>`;
+    if (fs.f === 'ler') h = `<div class="card">${topo}<button class="b p" style="width:100%" data-fl="valendo">${conta() ? 'Pronto, contar 5 segundos' : 'Já falei em voz alta'}</button></div>`;
+    else if (fs.f === 'valendo') h = `<div class="card">${topo}<div class="cont" id="cont" role="timer">5</div><p class="soft" id="contt" style="text-align:center">Diga em voz alta. Toque quando começar a falar.</p><button class="b p" style="width:100%;min-height:64px" data-fl="falei">Comecei a falar</button></div>`;
+    else if (fs.f === 'escreve') h = `<div class="card">${topo}<label for="fl">O que você disse?</label><p class="soft sm" style="margin:2px 0 8px">Se quiser, escreva ou use o microfone do teclado, em inglês.</p>${campo('fl')}<div class="row"><button class="b p" data-fl="ver">Comparar</button><button class="b" data-fl="pula">Sem escrever</button></div></div>`;
+    else { const x = fs.x, er = acha(x), u = usa(x, e[2]);
+      h = `<div class="card"><div class="pe" style="margin:0"><b>${i + 1} de 10</b><span class="soft">${nomeR(p)}</span></div><p style="margin-top:14px">${esc(e[0])}</p>${x ? `<p>Você disse: <b lang="en">${esc(x)}</b></p>` : ''}${er.slice(0, 2).map(k => `<div class="corr">${trad(k)}</div>`).join('')}${x && !er.length ? `<p>${s2 ? u ? `Funciona. Tente também sem “${esc(e[2])}”.` : 'Boa! Você achou outro jeito de dizer.' : u ? 'Boa! Você usou a estrutura.' : 'Se a ideia passou, está valendo.'}</p>` : ''}<div class="fb"><p>Uma resposta possível:</p><div class="row"><p class="fr" style="flex:1;margin:0">${palavras(e[s2 ? 4 : 3])}</p>${au(ap(e[s2 ? 4 : 3]))}${au(ap(e[s2 ? 4 : 3]), 1)}</div></div><p class="soft">Ouça e repita uma vez. Depois, siga.</p><button class="b p" style="width:100%" data-fl="prox">${i < 9 ? 'Próximo' : 'Ver meu retorno'}</button></div>`; }
+  } else h = `<div class="card"><small class="soft">${RODADAS[Math.floor(p / 2)].t}</small><h2>${nomeR(p)}</h2><p>${p % 2 ? 'As mesmas ideias, ditas de outro jeito.' : 'Leia a situação e responda em voz alta, sem traduzir palavra por palavra.'} ${i ? `Você parou no ${i + 1} de 10.` : 'São 10 estímulos, em duas partes de 5 minutos.'}</p><button class="b p" data-fl="ini">${i ? 'Continuar' : 'Começar'}</button><label class="sw" style="margin-top:12px"><input type="checkbox" id="contador" ${conta() ? 'checked' : ''}>Usar o contador de 5 segundos</label><p class="soft sm" style="margin:0">Passou dos 5? Responda com calma. O contador é só um empurrãozinho.</p></div>
+<div class="lt2" style="margin:0">${RODADAS.map((r, k) => { const n = [2 * k, 2 * k + 1].filter(q => H.some(x => x.p === q)).length; return `<div class="card"><h3>${k + 1}. ${r.t}</h3><p class="soft" style="margin:4px 0 10px">${n === 2 ? 'Feita das duas formas' : n ? 'Feita de uma forma' : 'Ainda não feita'}</p><div class="row"><button class="b" data-flr="${2 * k}">Rodada</button><button class="b" data-flr="${2 * k + 1}">Outras palavras</button></div></div>`; }).join('')}</div>`;
+  app.innerHTML = `<main class="w">${cab('treinar', 'Treinar', 'Fala sem bloqueio')}<div class="stp" style="margin-top:16px">${h}</div></main>${barra()}`;
+}
+function falaClique(k) {
+  if (k === 'ini' || k === 'segue') fs = { f: 'ler' };
+  else if (k === 'lista') fs = null;
+  else if (k === 'valendo') { fs = conta() ? { f: 'valendo', t0: performance.now() } : { f: 'escreve', t: null }; rasc.fl = ''; }
+  else if (k === 'falei') { fs = { f: 'escreve', t: Math.round((performance.now() - fs.t0) / 100) / 10 }; rasc.fl = ''; }
+  else if (k === 'ver' || k === 'pula') { const x = k === 'ver' ? $('#fl').value.trim() : ''; if (k === 'ver' && !x) return avisa('Escreva o que disse ou toque em “Sem escrever”.'); fs = { f: 'compara', t: fs.t, x: x.slice(0, 300) }; acha(x).forEach(i => cartaEn(ERROS[i][2], ERROS[i][3], ERROS[i][4], 'Fala')); }
+  else if (k === 'prox') {
+    const p = flP(), R = [...flR(), { t: fs.t, x: fs.x }];
+    if (R.length >= 10) { salva('fala', { resp: [], p: (p + 1) % (RODADAS.length * 2), hist: [retorno(p, R), ...(FL().hist || [])].slice(0, 24) }); registra('fala'); fs = { f: 'fim' }; }
+    else { salva('fala', { resp: R, p }); if (R.length === 5) { registra('fala'); fs = { f: 'meio' }; } else fs = { f: 'ler' }; }
+  }
+  tFala(); scrollTo(0, 0);
+}
+setInterval(() => {
+  if (tela !== 'fala' || fs?.f !== 'valendo') return; const e = $('#cont'); if (!e) return;
+  const r = 5 - (performance.now() - fs.t0) / 1000; e.textContent = r > 0 ? Math.ceil(r) : '•'; e.style.setProperty('--p', Math.max(0, r / 5 * 100) + '%');
+  if (r <= 0 && !fs.z) { fs.z = 1; $('#contt').textContent = 'Sem pressa: fale do seu jeito e toque no botão.'; }
+}, 100);
+Object.assign(TELAS, { ouvido: tOuvido, shadowing: tSombra, fala: tFala });
+
 /* ---------- professora ---------- */
 function conversa() {
   const c = AULAS[at].conversa, ms = aula(at).chat || [];
@@ -686,7 +800,7 @@ const avisa = t => { const e = $('#toast'); e.textContent = t; e.classList.add('
 const muda = c => { salva('config', c); desenha(); };
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.say) return diz(d.say, d.dev);
+  if (d.say) return diz(d.say, d.dev, d.vel);
   if (d.dlg) { const f = AULAS[at].dialogos[d.dlg].falas; return diz(f.map(x => ({ text: x[1], voice: x[0] === 'Paulo' ? 'rounded' : 'airy' })), d.dev); }
   if (d.ir) { if (d.ir === 'conversa') lvMin = +d.lim || 20; if (d.ses) sessao = 1; if (d.passo) { alvo = +d.passo; segue = !!d.segue; } if (location.hash === '#' + d.ir) rota(true); else location.hash = d.ir; return; }
   if (d.segue) { segue = true; return reEx(); }
@@ -698,6 +812,12 @@ document.addEventListener('click', async ev => {
   if (d.vcb) { bl = +d.vcb; tPalavras(); return scrollTo(0, 0); }
   if (d.vcr) return vocResp(d.vcr);
   if (d.xp) return exprClique(d.xp);
+  if (d.ovn) { os = { n: +d.ovn, i: 0, ok: 0, v: '' }; tOuvido(); return scrollTo(0, 0); }
+  if (d.ovr) return ouvidoResp(d.ovr);
+  if (d.ov) return ouvidoClique();
+  if (d.sb) return sombraClique(d.sb);
+  if (d.flr) { if (+d.flr !== flP()) salva('fala', { p: +d.flr, resp: [] }); fs = { f: 'ler' }; tFala(); return scrollTo(0, 0); }
+  if (d.fl) return falaClique(d.fl);
   if (d.vb) return verboClique(d.vb);
   if (d.vbt) { tempo = +d.vbt; return tVerbos(); }
   if (d.vba) { abaV = d.vba; return tVerbos(); }
@@ -742,11 +862,12 @@ document.addEventListener('input', ev => { const e = ev.target; if (e.dataset.r)
 document.addEventListener('change', ev => {
   const e = ev.target;
   if (e.id === 'lento') lento = e.checked;
+  if (e.id === 'contador') salva('config', { contador: e.checked });
   if (e.id === 'trad') { semTrad = e.checked; $('#dl').classList.toggle('hide', semTrad); }
   if (e.id === 'inicio' && e.value) muda({ inicio: e.value, movidas: {} });
   if (e.dataset.mv && e.value) { const i = +e.dataset.mv, ds = datas(); if (i > 1 && dt(e.value) <= ds[i - 1]) { e.value = iso(ds[i]); return avisa(`Escolha um dia depois da aula ${i - 1} (${curta(ds[i - 1])}).`); } const m = { ...cfg().movidas }; for (const k in m) if (+k > i) delete m[k]; m[i] = e.value; muda({ movidas: m }); avisa('Data mudada. As seguintes acompanharam.'); }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset?.r) { ev.preventDefault(); ev.target.id === 'vb' ? verboClique('ok') : ev.target.id === 'lv' ? !falando && livreClique('manda') : ev.target.id.startsWith('dg') ? diagClique('ok') : ev.target.id.startsWith('ch') ? $('[data-manda]')?.click() : confere(); } if (ev.key === 'Escape') $('.cad')?.classList.remove('on'); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset?.r) { ev.preventDefault(); ev.target.id === 'fl' ? falaClique('ver') : ev.target.id === 'vb' ? verboClique('ok') : ev.target.id === 'lv' ? !falando && livreClique('manda') : ev.target.id.startsWith('dg') ? diagClique('ok') : ev.target.id.startsWith('ch') ? $('[data-manda]')?.click() : confere(); } if (ev.key === 'Escape') $('.cad')?.classList.remove('on'); });
 document.addEventListener('toggle', ev => { const i = ev.target.dataset?.d; if (i) ev.target.open ? abertos.add(i) : abertos.delete(i); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(pend).forEach(envia); else if (pronto && !falando) busca(); });
 
@@ -756,21 +877,21 @@ function rota(ini) {
   if (i === at && nova === tela && !ini) return;
   const volta = ini === 'volta'; at = i; tela = nova;
   if (!volta) {
-    tmp = {}; erroChat = ''; tr = null; cs = vs = xs = bs = null; gd = null; bl = -1; if (alvo == null) segue = false;
+    tmp = {}; erroChat = ''; tr = null; cs = vs = xs = bs = os = ss = fs = null; gd = null; bl = -1; if (alvo == null) segue = false;
     if (i) { ps = alvo ?? (aula(i).feita ? 0 : aula(i).ps || 0); const r = aula(i).ex || {}, p = AULAS[i].ex.findIndex((_, k) => !r[k]); exi = p < 0 ? AULAS[i].ex.length : p; }
   }
-  if (sessao) { sessao = 0; if (nova === 'palavras') vs = novaSessaoV(); if (nova === 'expressoes' && !xFeito()) xs = novaSessaoX(); if (nova === 'verbos') { tempo = -1; bs = novaSessaoB(tempoSug()); rasc.vb = ''; } }
+  if (sessao) { sessao = 0; if (nova === 'palavras') vs = novaSessaoV(); if (nova === 'expressoes' && !xFeito()) xs = novaSessaoX(); if (nova === 'ouvido') os = { n: ouvSug(), i: 0, ok: 0, v: '' }; if (nova === 'fala') fs = { f: 'ler' }; if (nova === 'verbos') { tempo = -1; bs = novaSessaoB(tempoSug()); rasc.vb = ''; } }
   alvo = null; desenha(); if (!volta) scrollTo(0, 0);
 }
 addEventListener('hashchange', () => rota());
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ ps, exi, rasc, semTrad, lento, segue, aba, tr, cs, gd, abaP, lvMin, vs, xs, bs, bl, tempo, abaV }));
-const abre = d => { if (d && d.ps != null) { ps = d.ps || 0; exi = d.exi || 0; rasc = d.rasc || {}; semTrad = !!d.semTrad; lento = !!d.lento; segue = !!d.segue; aba = d.aba || 'lista'; tr = d.tr || null; cs = d.cs || null; gd = d.gd || null; abaP = d.abaP || 'semana'; lvMin = d.lvMin || 20; vs = d.vs || null; xs = d.xs || null; bs = d.bs || null; bl = d.bl ?? -1; tempo = d.tempo ?? -1; abaV = d.abaV || 'treinar'; } rota(d && d.ps != null ? 'volta' : true); };
+hot?.snapshot?.(() => ({ ps, exi, rasc, semTrad, lento, segue, aba, tr, cs, gd, abaP, lvMin, vs, xs, bs, bl, tempo, abaV, os, ss, fs: fs?.f === 'valendo' ? { f: 'ler' } : fs }));
+const abre = d => { if (d && d.ps != null) { ps = d.ps || 0; exi = d.exi || 0; rasc = d.rasc || {}; semTrad = !!d.semTrad; lento = !!d.lento; segue = !!d.segue; aba = d.aba || 'lista'; tr = d.tr || null; cs = d.cs || null; gd = d.gd || null; abaP = d.abaP || 'semana'; lvMin = d.lvMin || 20; vs = d.vs || null; xs = d.xs || null; bs = d.bs || null; os = d.os || null; ss = d.ss || null; fs = d.fs || null; bl = d.bl ?? -1; tempo = d.tempo ?? -1; abaV = d.abaV || 'treinar'; } rota(d && d.ps != null ? 'volta' : true); };
 hot?.ready ? hot.ready(abre) : abre(hot?.data);
 if (window.claude?.use) {
   Promise.all([claude.use('db'), claude.use('user')]).then(async ([x, u]) => { eu = await u?.id() || ''; if (x && eu) { db = x; busca(); } else leu = true; }).catch(() => { leu = true; });
   claude.use('tts').then(x => tts = x, () => {});
   claude.use('sample').then(x => { sample = x; sampleVisto = true; if (at && ps === 5 && !x) desAula(); if (/^(inicio|treinar|conversa)$/.test(tela)) desenha(); }, () => { sampleVisto = true; if (/^(inicio|treinar|conversa)$/.test(tela)) desenha(); });
 } else sampleVisto = true;
-window.__t = { norm, certo, datas, iso, hojeSug, treinoHoje, respV, certo };
+window.__t = { norm, certo, datas, iso, hojeSug, treinoHoje, respV, acha };
 }

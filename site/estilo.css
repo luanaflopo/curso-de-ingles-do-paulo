@@ -116,3 +116,7 @@ body.barra{padding-bottom:84px}
 .frs{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.frs>div{flex:1}.frs p{margin:0}
 .pal{border-bottom:1px solid var(--line)}.pal>summary{justify-content:space-between;color:var(--ink);font-weight:400;padding:8px 2px}.pal>summary>span:first-child{flex:1}.pal .card{margin-bottom:12px}.pal .exs{padding:6px 18px}
 .dia14{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dia14 span{display:grid;place-items:center;min-height:42px;border-radius:12px;border:1px solid var(--gold);font-weight:700}.dia14 .f{background:var(--moss);color:var(--on)}
+mark{background:var(--gold);color:#1c1408;border-radius:5px;padding:0 3px}
+.forte{font-weight:400}.forte strong{font-weight:800}
+.tocar{width:100%;min-height:60px;display:flex;justify-content:center;align-items:center;gap:10px;font-size:20px;border-radius:30px}.tocar svg{width:26px;height:26px}
+.cont{width:140px;height:140px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font:700 60px/1 "Playfair Display",Georgia,serif;color:var(--terra);background:radial-gradient(closest-side,var(--card) 84%,transparent 85%),conic-gradient(var(--moss) var(--p,100%),var(--line) 0)}
