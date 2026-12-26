@@ -4,7 +4,7 @@ Curso de inglês americano do básico ao A2, para quem fala português do Brasil
 
 ## O que já funciona
 
-- Início com uma sugestão por dia, calendário e plano de 24 aulas (aulas 1 a 18 prontas)
+- Início com uma sugestão por dia, calendário e as 24 aulas completas
 - Diagnóstico, plano de 90 dias e testes a cada 14 dias
 - Cartas com revisão espaçada: o que se erra volta para treinar
 - 100 palavras, 50 expressões com plano de 14 dias e 25 verbos em três tempos
