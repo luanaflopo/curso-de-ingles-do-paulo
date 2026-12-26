@@ -1,0 +1,16 @@
+{
+  "name": "Curso de inglês do Paulo",
+  "short_name": "Inglês",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ece9e0",
+  "theme_color": "#1f3b4a",
+  "icons": [
+    {
+      "src": "icone-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
